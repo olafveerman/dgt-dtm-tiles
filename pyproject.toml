@@ -3,9 +3,9 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "dgt-dtm-tiles"
+name = "dgt-dem-tiles"
 version = "0.1.0"
-description = "Convert DGT DTM COG files to PMTiles for use as a MapLibre raster-dem terrain source"
+description = "Convert DGT elevation COG files (DTM, DSM, or DEM) to PMTiles for use as a MapLibre raster-dem terrain source"
 readme = "README.md"
 license = { file = "LICENSE" }
 requires-python = ">=3.9"
@@ -18,7 +18,7 @@ dependencies = [
 ]
 
 [project.scripts]
-dgt-dtm-tiles = "dgt_dtm_tiles:main"
+dgt-dem-tiles = "dgt_dem_tiles:main"
 
 [project.urls]
-Repository = "https://github.com/olafveerman/dgt-dtm-tiles"
+Repository = "https://github.com/olafveerman/dgt-dem-tiles"

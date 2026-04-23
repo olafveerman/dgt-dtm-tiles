@@ -1,8 +1,8 @@
-# dgt-dtm-tiles
+# dgt-dem-tiles
 
-Converts DTM (Digital Terrain Model) COG files from [DGT](https://www.dgterritorio.gov.pt/) into a [PMTiles](https://protomaps.com/pmtiles) archive suitable for use as a MapLibre `raster-dem` terrain source.
+Converts elevation COG files from [DGT](https://www.dgterritorio.gov.pt/) into a [PMTiles](https://protomaps.com/pmtiles) archive suitable for use as a MapLibre `raster-dem` terrain source.
 
-DGT provides DTM data derived from LiDAR surveys at 50 cm resolution in Cloud-Optimized GeoTIFF (COG) format. This tool handles merging multiple tiles, reprojecting, RGB-encoding elevation values, and packaging the result as a single PMTiles file that can be hosted on any static file host.
+Works with any elevation raster from DGT — DTM (Modelo Digital do Terreno), DSM (Modelo Digital de Superfície), or DEM. The tool handles merging multiple tiles, reprojecting, RGB-encoding elevation values, and packaging the result as a single PMTiles file that can be hosted on any static file host.
 
 ## Requirements
 
@@ -12,31 +12,31 @@ DGT provides DTM data derived from LiDAR surveys at 50 cm resolution in Cloud-Op
 ## Installation
 
 ```bash
-pipx install git+https://github.com/olafveerman/dgt-dtm-tiles
+pipx install git+https://github.com/olafveerman/dgt-dem-tiles
 ```
 
 For development:
 ```bash
-git clone https://github.com/olafveerman/dgt-dtm-tiles
-cd dgt-dtm-tiles
+git clone https://github.com/olafveerman/dgt-dem-tiles
+cd dgt-dem-tiles
 pipx install -e .
 ```
 
 ## Usage
 
 ```bash
-dgt-dtm-tiles *.tif -o terrain.pmtiles
+dgt-dem-tiles *.tif -o terrain.pmtiles
 ```
 
 With explicit zoom range:
 ```bash
-dgt-dtm-tiles tile1.tif tile2.tif tile3.tif -o terrain.pmtiles --min-zoom 10 --max-zoom 16
+dgt-dem-tiles tile1.tif tile2.tif tile3.tif -o terrain.pmtiles --min-zoom 10 --max-zoom 16
 ```
 
 ```
-Usage: dgt-dtm-tiles [OPTIONS] INPUTS...
+Usage: dgt-dem-tiles [OPTIONS] INPUTS...
 
-  Convert DGT DTM COG files to PMTiles.
+  Convert DGT elevation COG files (DTM, DSM, or DEM) to PMTiles.
 
 Options:
   -o, --output TEXT       Output PMTiles file.  [default: terrain.pmtiles]
@@ -45,25 +45,15 @@ Options:
   --help                  Show this message and exit.
 ```
 
-**On zoom levels:** DGT's 50 cm DTM contains enough detail for zoom 17, but MapLibre interpolates elevation between tile pixels — zoom 16 is sufficient for most use cases and keeps the output file size manageable. Zoom 10–16 covers the full range from regional context to sub-metre terrain detail.
+**On zoom levels:** DGT's 50 cm data contains enough detail for zoom 17, but MapLibre interpolates elevation between tile pixels — zoom 16 is sufficient for most use cases and keeps the output file size manageable. Zoom 10–16 covers the full range from regional context to sub-metre terrain detail.
 
-## Getting DGT DTM data
+## Getting DGT elevation data
 
 1. Go to the [Centro de Dados](https://cdd.dgterritorio.gov.pt) of DGT
-2. Search for **MDT** (Modelo Digital do Terreno)
+2. Search for **MDT** (Modelo Digital do Terreno) for bare-earth terrain, or **MDS** (Modelo Digital de Superfície) for surface including vegetation and buildings
 3. Select the tiles covering your area of interest and download the COG files
 
 DGT data is in EPSG:3763 (PT-TM06 / ETRS89). This tool reprojects automatically.
-
-## Hosting on GitHub
-
-Upload the output file to a GitHub release:
-
-```bash
-gh release create v1 terrain.pmtiles --title "Terrain tiles"
-```
-
-PMTiles requires HTTP range request support. GitHub Releases, GitHub Pages, Cloudflare R2, and AWS S3 all support this.
 
 ## Using in MapLibre GL JS
 
@@ -105,15 +95,13 @@ const map = new maplibregl.Map({
 map.on('load', () => {
   map.setTerrain({ source: 'dgt-terrain', exaggeration: 1.5 });
 
-  // Optional: sky layer for atmosphere effect
-  map.addLayer({
-    id: 'sky',
-    type: 'sky',
-    paint: {
-      'sky-type': 'atmosphere',
-      'sky-atmosphere-sun': [0.0, 90.0],
-      'sky-atmosphere-sun-intensity': 15,
-    },
+  // Optional: atmosphere effect (MapLibre GL v5+)
+  map.setSky({
+    'sky-color': '#199EF3',
+    'horizon-color': '#ffffff',
+    'fog-color': '#ffffff',
+    'fog-ground-blend': 0.9,
+    'atmosphere-blend': 0.8,
   });
 });
 ```

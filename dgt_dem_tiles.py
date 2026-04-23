@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Convert DGT DTM COG files to PMTiles for use as a MapLibre raster-dem source."""
+"""Convert DGT elevation COG files to PMTiles for use as a MapLibre raster-dem source."""
 
 import os
 import shutil
@@ -147,7 +147,7 @@ def write_pmtiles(mbtiles_path: str, output_path: str, min_zoom: int, max_zoom: 
 @click.option("--max-zoom", default=16, show_default=True,
               help="Maximum zoom level.")
 def main(inputs, output, min_zoom, max_zoom):
-    """Convert DGT DTM COG files to PMTiles.
+    """Convert DGT elevation COG files (DTM, DSM, or DEM) to PMTiles.
 
     Accepts one or more GeoTIFF/COG files containing elevation data.
     Multiple files are merged before processing.
